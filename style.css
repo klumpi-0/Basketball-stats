@@ -36,7 +36,7 @@ input[type=text], input[type=number], input[type=date], input:not([type]) {
   gap: 8px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
   background: rgba(20,22,26,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px);
 }
-.brand { font-weight: 800; letter-spacing: .3px; }
+.brand { font-weight: 800; letter-spacing: .3px; white-space: nowrap; }
 nav { display: flex; gap: 6px; }
 nav button { padding: 8px 12px; background: transparent; border-color: transparent; color: var(--muted); }
 nav button.active { background: var(--panel2); border-color: var(--line); color: var(--text); }
@@ -148,3 +148,31 @@ tr.total td { font-weight: 800; background: var(--panel); }
 .glossary div { display: grid; grid-template-columns: 90px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
 .glossary dt { font-weight: 800; color: var(--accent); }
 .glossary dd { margin: 0; font-size: .92rem; }
+
+/* Anleitung */
+nav button.helpbtn { width: 36px; height: 36px; padding: 0; border-radius: 50%; border-color: var(--line); font-weight: 800; }
+.intro p { line-height: 1.5; }
+.step { display: flex; gap: 14px; align-items: flex-start; }
+.stepnum {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #111;
+  display: flex; align-items: center; justify-content: center; font-weight: 800;
+}
+.stepbody { min-width: 0; flex: 1; }
+.stepbody h2 { margin-bottom: 6px; font-size: 1.05rem; }
+.stepbody p { margin: 0 0 8px; line-height: 1.55; }
+.demo {
+  display: inline-block; padding: 2px 8px; border-radius: 7px; border: 1px solid var(--line);
+  background: var(--panel2); font-weight: 700; font-size: .85rem; white-space: nowrap; line-height: 1.5;
+}
+.demo.ok { background: #1f4d36; border-color: var(--ok); }
+.demo.miss { background: #4d2422; border-color: var(--miss); }
+.demo.neu { background: #1f3352; border-color: var(--neu); }
+.demo.go { background: var(--ok); border-color: var(--ok); color: #fff; }
+.demo.stop { background: var(--miss); border-color: var(--miss); color: #fff; }
+.legend, .plain { margin: 0 0 8px; padding: 0; list-style: none; }
+.legend li, .plain li { padding: 5px 0; line-height: 1.6; }
+@media (max-width: 400px) {
+  .topbar { padding-left: 12px; padding-right: 12px; }
+  nav { gap: 2px; }
+  nav button { padding: 8px 9px; }
+}

@@ -25,6 +25,8 @@ Mit „Backup exportieren“ kannst du sie sichern oder auf ein anderes Gerät �
 3. Die Starting Five mit „↑ Feld“ aufs Feld setzen und **▶ Start** drücken, sobald die Spieluhr läuft.
    Bei Unterbrechungen **⏸ Pause** drücken. Die Spielzeit zählt nur, während die Uhr läuft.
 4. Für eine Aktion zuerst den **Spieler antippen**, dann die Aktion unten (z. B. „2PT ✓“).
+
+Beim ersten Besuch öffnet sich automatisch eine Anleitung. Später erreicht man sie über den „?“-Knopf oben rechts.
 5. Unter **📊 Statistik** steht jederzeit der Box-Score.
 
 ## Hosting mit GitHub Pages

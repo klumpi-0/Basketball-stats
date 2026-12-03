@@ -16,7 +16,10 @@ function save() {
 }
 
 let S = load();
-let view = S.current ? 'game' : 'roster';
+const HELP_KEY = 'bbstats_tutorial_seen';
+let firstVisit = false;
+try { firstVisit = !localStorage.getItem(HELP_KEY); localStorage.setItem(HELP_KEY, '1'); } catch (e) {}
+let view = firstVisit ? 'help' : (S.current ? 'game' : 'roster');
 let sel = null;      // ausgewählter Spieler (id)
 let boxId = null;    // Spiel für die Statistik-Ansicht
 
@@ -119,6 +122,65 @@ function render() {
   else if (view === 'game') app.innerHTML = viewGame();
   else if (view === 'history') app.innerHTML = viewHistory();
   else if (view === 'box') app.innerHTML = viewBox();
+  else if (view === 'help') app.innerHTML = viewHelp();
+}
+
+function viewHelp() {
+  const step = (n, title, body) => `<section class="card step"><div class="stepnum">${n}</div><div class="stepbody"><h2>${title}</h2>${body}</div></section>`;
+  const demo = (cls, label) => `<span class="demo ${cls}">${label}</span>`;
+  return `
+  <section class="card intro">
+    <h2>Willkommen bei Basketball Stats 🏀</h2>
+    <p>Mit dieser App erfasst du während eines Spiels die Statistiken deiner Mannschaft: Würfe, Assists, Rebounds und die Spielzeit jedes Spielers.
+    Diese Anleitung findest du jederzeit wieder über den <b>?</b>-Knopf oben rechts.</p>
+    ${firstVisit ? '<button class="primary" data-act="nav" data-v="roster">Überspringen und loslegen</button>' : ''}
+  </section>
+
+  ${step(1, 'Kader anlegen', `<p>Öffne <b>Kader</b> und trage jeden Spieler mit Trikotnummer und Namen ein. Das machst du nur einmal, der Kader bleibt gespeichert.</p>`)}
+
+  ${step(2, 'Spiel starten', `<p>Unter <b>Kader → Neues Spiel</b> den Gegner und das Datum eintragen, die Spieler anhaken, die heute dabei sind, und auf <b>Spiel starten</b> tippen.</p>`)}
+
+  ${step(3, 'Starting Five und Spieluhr', `<p>Setze die fünf Startspieler mit ${demo('', '↑ Feld')} aufs Feld.</p>
+    <p>Tippe auf ${demo('go', '▶ Start')}, sobald die Uhr in der Halle läuft, und auf ${demo('stop', '⏸ Pause')}, wenn sie anhält (Foul, Auszeit, Viertelende).
+    Die Spielzeit (MIN) zählt nur für Spieler auf dem Feld und nur, solange die Uhr läuft.</p>`)}
+
+  ${step(4, 'Aktionen erfassen', `<p><b>Erst den Spieler antippen</b> (seine Karte leuchtet orange), <b>dann die Aktion</b> unten wählen:</p>
+    <ul class="legend">
+      <li>${demo('ok', 'FT ✓')} ${demo('miss', 'FT ✗')} Freiwurf getroffen / daneben (1 Punkt)</li>
+      <li>${demo('ok', '2PT ✓')} ${demo('miss', '2PT ✗')} Zweier getroffen / daneben</li>
+      <li>${demo('ok', '3PT ✓')} ${demo('miss', '3PT ✗')} Dreier getroffen / daneben</li>
+      <li>${demo('neu', 'AST')} Assist: Pass, der direkt zu einem Korb führt</li>
+      <li>${demo('neu', 'OREB')} Offensiv-Rebound nach eigenem Fehlwurf</li>
+      <li>${demo('neu', 'DREB')} Defensiv-Rebound nach Fehlwurf des Gegners</li>
+    </ul>
+    <p>Danach ist der Spieler wieder abgewählt. Eine kurze Meldung oben bestätigt, was gespeichert wurde.</p>`)}
+
+  ${step(5, 'Auswechseln', `<p>Bei einem Wechsel den Spieler auf dem Feld mit ${demo('', '↓ Bank')} herausnehmen und den neuen mit ${demo('', '↑ Feld')} hereinholen.
+    Die Anzeige „Auf dem Feld (5/5)“ hilft dir, den Überblick zu behalten.</p>`)}
+
+  ${step(6, 'Gegner und Viertel', `<p>Punkte des Gegners trägst du mit ${demo('', '+1')} ${demo('', '+2')} ${demo('', '+3')} unter seinem Namen ein. So stimmt der Spielstand.</p>
+    <p>Mit ${demo('', '‹')} ${demo('', '›')} neben „Q1“ wechselst du das Viertel. Nach Q4 kommt die Verlängerung (OT1, OT2 …).</p>`)}
+
+  ${step(7, 'Vertippt?', `<p>${demo('', '↶ Rückgängig')} löscht die zuletzt erfasste Aktion. Unter „Letzte Aktionen“ siehst du, was zuletzt gespeichert wurde.</p>`)}
+
+  ${step(8, 'Statistik ansehen', `<p>Über ${demo('', '📊 Statistik')} siehst du jederzeit den Box-Score mit allen Werten und Quoten. Mit <b>CSV / Excel</b> lädst du ihn als Tabelle herunter.
+    Unter der Tabelle erklärt ein Glossar alle Abkürzungen (FGM, FG%, eFG% usw.).</p>
+    <p>Nach dem Spiel auf <b>Spiel beenden</b> tippen. Alle Spiele findest du unter <b>Spiele</b>. Dort kannst du sie auch fortsetzen oder löschen.</p>`)}
+
+  ${step(9, 'Wichtig: Deine Daten', `<p>Alle Daten werden <b>nur auf diesem Gerät</b> gespeichert, es gibt keinen Server und kein Konto.
+    Wer auf einem anderen Handy trackt, hat dort eigene Daten.</p>
+    <p>Sichere sie regelmäßig über <b>Kader → Backup exportieren</b>. Mit <b>Backup importieren</b> holst du sie auf ein anderes Gerät.
+    Wenn du die Browserdaten löschst, sind die Statistiken sonst weg.</p>`)}
+
+  ${step(10, 'Tipp: Als App installieren', `<p>Die App funktioniert auch ohne Internet in der Halle. Leg sie dir auf den Startbildschirm:</p>
+    <ul class="plain">
+      <li><b>iPhone (Safari):</b> Teilen-Symbol → „Zum Home-Bildschirm“</li>
+      <li><b>Android (Chrome):</b> Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“</li>
+    </ul>`)}
+
+  <div class="row" style="justify-content:center;margin-top:8px">
+    <button class="primary" data-act="nav" data-v="roster">Los geht's: Kader anlegen</button>
+  </div>`;
 }
 
 function viewRoster() {
