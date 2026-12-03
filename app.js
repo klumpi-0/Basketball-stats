@@ -22,14 +22,14 @@ let boxId = null;    // Spiel für die Statistik-Ansicht
 
 /* ---------- Konstanten ---------- */
 const ACTIONS = [
-  { t: 'p1m', l: '1P ✓', c: 'ok' }, { t: 'p2m', l: '2P ✓', c: 'ok' }, { t: 'p3m', l: '3P ✓', c: 'ok' },
-  { t: 'p1x', l: '1P ✗', c: 'miss' }, { t: 'p2x', l: '2P ✗', c: 'miss' }, { t: 'p3x', l: '3P ✗', c: 'miss' },
-  { t: 'ast', l: 'Assist', c: 'neu' }, { t: 'oreb', l: 'Off. Reb', c: 'neu' }, { t: 'dreb', l: 'Def. Reb', c: 'neu' },
+  { t: 'p1m', l: 'FT ✓', c: 'ok' }, { t: 'p2m', l: '2PT ✓', c: 'ok' }, { t: 'p3m', l: '3PT ✓', c: 'ok' },
+  { t: 'p1x', l: 'FT ✗', c: 'miss' }, { t: 'p2x', l: '2PT ✗', c: 'miss' }, { t: 'p3x', l: '3PT ✗', c: 'miss' },
+  { t: 'ast', l: 'AST', c: 'neu' }, { t: 'oreb', l: 'OREB', c: 'neu' }, { t: 'dreb', l: 'DREB', c: 'neu' },
 ];
 const LABEL = {
-  p1m: 'Freiwurf (1P) Treffer', p1x: 'Freiwurf (1P) daneben',
-  p2m: '2er Treffer', p2x: '2er daneben', p3m: '3er Treffer', p3x: '3er daneben',
-  ast: 'Assist', oreb: 'Offensiv-Rebound', dreb: 'Defensiv-Rebound',
+  p1m: 'FTM – Freiwurf getroffen', p1x: 'FT Miss – Freiwurf daneben',
+  p2m: '2PM – Zweier getroffen', p2x: '2PT Miss – Zweier daneben', p3m: '3PM – Dreier getroffen', p3x: '3PT Miss – Dreier daneben',
+  ast: 'AST – Assist', oreb: 'OREB – Offensiv-Rebound', dreb: 'DREB – Defensiv-Rebound',
   opp1: 'Gegner +1', opp2: 'Gegner +2', opp3: 'Gegner +3',
 };
 
@@ -168,7 +168,7 @@ function viewRoster() {
 function card(g, p, st, on) {
   return `<div class="pcard ${on ? 'on' : ''} ${sel === p.id ? 'sel' : ''}" data-act="sel" data-id="${p.id}">
     <div class="ptop"><span class="pnum">#${esc(p.num)}</span><span class="pname">${esc(p.name)}</span></div>
-    <div class="pline">${st.pts} Pkt · <span data-time="${p.id}">${fmt(g.time[p.id])}</span></div>
+    <div class="pline">${st.pts} PTS · <span data-time="${p.id}">${fmt(g.time[p.id])}</span></div>
     <button class="sub" data-act="sub" data-id="${p.id}">${on ? '↓ Bank' : '↑ Feld'}</button>
   </div>`;
 }
@@ -250,6 +250,39 @@ function viewHistory() {
   </section>`;
 }
 
+// Abgeleitete Werte nach NBA-Definition
+function adv(x) {
+  const fgm = x.p2m + x.p3m, fga = x.p2a + x.p3a;
+  const tsa = fga + 0.44 * x.p1a;
+  return {
+    fgm, fga,
+    efg: fga ? Math.round(((fgm + 0.5 * x.p3m) / fga) * 100) + '%' : '–',
+    ts: tsa ? Math.round((x.pts / (2 * tsa)) * 100) + '%' : '–',
+  };
+}
+
+const GLOSSARY = [
+  ['MIN', 'Minutes Played', 'Gespielte Minuten auf dem Feld.'],
+  ['PTS', 'Points', 'Erzielte Punkte.'],
+  ['FGM', 'Field Goals Made', 'Getroffene Feldwürfe (Zweier und Dreier).'],
+  ['FGA', 'Field Goals Attempted', 'Versuchte Feldwürfe (Zweier und Dreier).'],
+  ['FG%', 'Field Goal Percentage', 'Feldwurfquote: FGM / FGA.'],
+  ['2PM / 2PA', '2 Point Field Goals Made / Attempted', 'Getroffene / versuchte Zweier.'],
+  ['2P%', '2 Point Field Goal Percentage', 'Zweierquote: 2PM / 2PA.'],
+  ['3PM', '3 Point Field Goals Made', 'Getroffene Dreier.'],
+  ['3PA', '3 Point Field Goals Attempted', 'Versuchte Dreier.'],
+  ['3P%', '3 Point Field Goal Percentage', 'Dreierquote: 3PM / 3PA.'],
+  ['FTM', 'Free Throws Made', 'Getroffene Freiwürfe (je 1 Punkt).'],
+  ['FTA', 'Free Throws Attempted', 'Versuchte Freiwürfe.'],
+  ['FT%', 'Free Throw Percentage', 'Freiwurfquote: FTM / FTA.'],
+  ['OREB', 'Offensive Rebounds', 'Rebound nach einem Fehlwurf der eigenen Mannschaft.'],
+  ['DREB', 'Defensive Rebounds', 'Rebound nach einem Fehlwurf des Gegners.'],
+  ['REB', 'Rebounds', 'Alle Rebounds: OREB + DREB.'],
+  ['AST', 'Assists', 'Pass, der direkt zu einem getroffenen Feldwurf führt.'],
+  ['eFG%', 'Effective Field Goal Percentage', 'Feldwurfquote, bei der Dreier 1,5-fach zählen: (FGM + 0,5 × 3PM) / FGA.'],
+  ['TS%', 'True Shooting Percentage', 'Wurfeffizienz inkl. Freiwürfen: PTS / (2 × (FGA + 0,44 × FTA)).'],
+];
+
 function boxRows(g) {
   const { s, tot, opp } = computeStats(g);
   const players = [...g.players].sort(byNum);
@@ -260,13 +293,14 @@ function viewBox() {
   const g = gameById(boxId);
   if (!g) { view = 'history'; return viewHistory(); }
   const { s, tot, opp, players } = boxRows(g);
-  const shot = (m, a) => `${m}/${a}<small>${pct(m, a)}</small>`;
+  const shot = (m, a) => `${m}-${a}<small>${pct(m, a)}</small>`;
   const row = (name, x, ms, cls = '') => {
-    const fgm = x.p2m + x.p3m, fga = x.p2a + x.p3a;
+    const a = adv(x);
     return `<tr class="${cls}">
       <td class="name">${name}</td><td>${ms === null ? '' : fmt(ms)}</td><td><b>${x.pts}</b></td>
-      <td>${shot(x.p1m, x.p1a)}</td><td>${shot(x.p2m, x.p2a)}</td><td>${shot(x.p3m, x.p3a)}</td><td>${shot(fgm, fga)}</td>
-      <td>${x.ast}</td><td>${x.oreb}</td><td>${x.dreb}</td><td>${x.oreb + x.dreb}</td></tr>`;
+      <td>${shot(a.fgm, a.fga)}</td><td>${shot(x.p2m, x.p2a)}</td><td>${shot(x.p3m, x.p3a)}</td><td>${shot(x.p1m, x.p1a)}</td>
+      <td>${x.oreb}</td><td>${x.dreb}</td><td>${x.oreb + x.dreb}</td><td>${x.ast}</td>
+      <td>${a.efg}</td><td>${a.ts}</td></tr>`;
   };
   return `<section class="card">
     <div class="bighead">
@@ -279,26 +313,28 @@ function viewBox() {
       </div>
     </div>
     <div class="tablewrap"><table>
-      <thead><tr><th class="name">Spieler</th><th>Min</th><th>Pkt</th><th>1P (FW)</th><th>2P</th><th>3P</th><th>FG</th>
-        <th>Ast</th><th>OReb</th><th>DReb</th><th>Reb</th></tr></thead>
+      <thead><tr><th class="name">Spieler</th><th>MIN</th><th>PTS</th>
+        <th>FGM-FGA<small>FG%</small></th><th>2PM-2PA<small>2P%</small></th><th>3PM-3PA<small>3P%</small></th><th>FTM-FTA<small>FT%</small></th>
+        <th>OREB</th><th>DREB</th><th>REB</th><th>AST</th><th>eFG%</th><th>TS%</th></tr></thead>
       <tbody>
         ${players.map((p) => row(`#${esc(p.num)} ${esc(p.name)}`, s[p.id], g.time[p.id] || 0)).join('')}
         ${row('Team', tot, null, 'total')}
       </tbody>
     </table></div>
-    <p class="hint">FG = Feldwürfe (2er + 3er). 1P = Freiwürfe. Unter den Werten steht die Trefferquote.</p>
-  </section>`;
+  </section>
+  <section class="card"><h2>Glossar</h2><dl class="glossary">${GLOSSARY.map(([k, n, d]) =>
+    `<div><dt>${k}</dt><dd><b>${n}</b> – ${d}</dd></div>`).join('')}</dl></section>`;
 }
 
 /* ---------- CSV ---------- */
 function csvFor(g) {
   const { s, tot, opp, players } = boxRows(g);
-  const head = ['Nr', 'Spieler', 'Minuten', 'Punkte', '1P Treffer', '1P Versuche', '1P %', '2P Treffer', '2P Versuche', '2P %',
-    '3P Treffer', '3P Versuche', '3P %', 'FG Treffer', 'FG Versuche', 'FG %', 'Assists', 'Off Reb', 'Def Reb', 'Reb'];
+  const head = ['#', 'Spieler', 'MIN', 'PTS', 'FGM', 'FGA', 'FG%', '2PM', '2PA', '2P%', '3PM', '3PA', '3P%',
+    'FTM', 'FTA', 'FT%', 'OREB', 'DREB', 'REB', 'AST', 'eFG%', 'TS%'];
   const line = (num, name, x, ms) => {
-    const fgm = x.p2m + x.p3m, fga = x.p2a + x.p3a;
-    return [num, name, ms === null ? '' : fmt(ms), x.pts, x.p1m, x.p1a, pct(x.p1m, x.p1a), x.p2m, x.p2a, pct(x.p2m, x.p2a),
-      x.p3m, x.p3a, pct(x.p3m, x.p3a), fgm, fga, pct(fgm, fga), x.ast, x.oreb, x.dreb, x.oreb + x.dreb];
+    const a = adv(x);
+    return [num, name, ms === null ? '' : fmt(ms), x.pts, a.fgm, a.fga, pct(a.fgm, a.fga), x.p2m, x.p2a, pct(x.p2m, x.p2a),
+      x.p3m, x.p3a, pct(x.p3m, x.p3a), x.p1m, x.p1a, pct(x.p1m, x.p1a), x.oreb, x.dreb, x.oreb + x.dreb, x.ast, a.efg, a.ts];
   };
   const rows = [
     [`Spiel gegen ${g.opponent}`, fmtDate(g.date), `Ergebnis ${tot.pts}:${opp}`],

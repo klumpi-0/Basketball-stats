@@ -3,11 +3,14 @@
 Eine einfache Web-App, mit der man bei Spielen die Statistiken der eigenen Mannschaft erfasst.
 
 **Was erfasst wird**
-- Würfe: 1P (Freiwurf), 2P und 3P, jeweils Treffer und Fehlwurf
-- Assists
-- Offensiv- und Defensiv-Rebounds
+- Würfe: FT (Freiwurf), 2PT und 3PT, jeweils Treffer und Fehlwurf
+- AST (Assists)
+- OREB / DREB (Offensiv- und Defensiv-Rebounds)
 - Spielzeit pro Spieler (Uhr starten/pausieren, Spieler mit „↑ Feld“ bzw. „↓ Bank“ ein- und auswechseln)
 - Gegnerpunkte (+1 / +2 / +3) für den Spielstand
+
+Die Abkürzungen folgen dem NBA-Stats-Glossar (MIN, PTS, FGM, FGA, FG%, 3PM, 3PA, 3P%, FTM, FTA, FT%,
+OREB, DREB, REB, AST, eFG%, TS%). In der App gibt es unter der Statistik ein Glossar mit Erklärungen.
 
 **Weitere Funktionen:** Viertel/Verlängerung, Rückgängig-Knopf, Box-Score mit Trefferquoten,
 CSV-Export für Excel, Spielverlauf, Backup als JSON (Export/Import), offline nutzbar und
@@ -21,7 +24,7 @@ Mit „Backup exportieren“ kannst du sie sichern oder auf ein anderes Gerät �
 2. **Neues Spiel**: Gegner eintragen, die Spieler für das Spiel anhaken, „Spiel starten“.
 3. Die Starting Five mit „↑ Feld“ aufs Feld setzen und **▶ Start** drücken, sobald die Spieluhr läuft.
    Bei Unterbrechungen **⏸ Pause** drücken. Die Spielzeit zählt nur, während die Uhr läuft.
-4. Für eine Aktion zuerst den **Spieler antippen**, dann die Aktion unten (z. B. „2P ✓“).
+4. Für eine Aktion zuerst den **Spieler antippen**, dann die Aktion unten (z. B. „2PT ✓“).
 5. Unter **📊 Statistik** steht jederzeit der Box-Score.
 
 ## Hosting mit GitHub Pages

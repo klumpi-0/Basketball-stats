@@ -120,9 +120,9 @@ button.stop { background: var(--miss); border-color: var(--miss); font-weight: 7
 .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .92rem; }
 th, td { padding: 8px 10px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--line); }
-th { background: var(--panel2); font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; position: sticky; top: 0; }
+th { background: var(--panel2); font-size: .78rem; color: var(--muted); letter-spacing: .04em; position: sticky; top: 0; }
 td.name, th.name { text-align: left; }
-td small { display: block; color: var(--muted); font-size: .75rem; }
+td small, th small { display: block; color: var(--muted); font-size: .75rem; }
 tr.total td { font-weight: 800; background: var(--panel); }
 .bighead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .final { font-size: 1.6rem; font-weight: 800; }
@@ -143,3 +143,8 @@ tr.total td { font-weight: 800; background: var(--panel); }
   #clock { font-size: 1.3rem; }
   .grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+.glossary { margin: 0; display: grid; gap: 0; }
+.glossary div { display: grid; grid-template-columns: 90px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.glossary dt { font-weight: 800; color: var(--accent); }
+.glossary dd { margin: 0; font-size: .92rem; }
